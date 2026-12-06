@@ -16,7 +16,7 @@ import {
   type Setting,
   type Values,
 } from "../state/device";
-import { bit, fitsWith, fnsFromValues, heldNow, heldPoller, inEndpoints, netBlocker, netConflict, weigh, type UsbFn, type UsbPort } from "../state/usb";
+import { bit, fitsWith, fnsFromValues, hasMouse, heldNow, heldPoller, inEndpoints, netBlocker, netConflict, weigh, type UsbFn, type UsbPort } from "../state/usb";
 
 const props = defineProps<{
   schema: Setting[];
@@ -60,7 +60,7 @@ interface Row {
   key?: string;
 }
 const ROWS: Row[] = [
-  { title: "Keyboard and mice", fns: ["keyboard", "pointer", "relMouse"], key: "usb_legacy" },
+  { title: "Keyboard and mouse", fns: ["keyboard", "pointer", "relMouse"], key: "usb_legacy" },
   { title: "Gamepad", fns: ["pad"], key: "usb_pad" },
   { title: "Virtual media", fns: ["msc"], key: "msc_enable" },
   { title: "Serial port", fns: ["serial"], key: "usb_serial" },
@@ -78,7 +78,7 @@ const videoBuilt = computed(() => Boolean(props.caps.usb_video?.compiled));
 const asked = computed(() => fnsFromValues(props.values));
 const videoFits = computed(() => {
   const p = port.value;
-  return Boolean(p) && videoBuilt.value && (asked.value & bit("pointer")) !== 0 &&
+  return Boolean(p) && videoBuilt.value && hasMouse(asked.value) &&
     weigh(p!, asked.value | bit("video")).fits;
 });
 const planned = computed(() => asked.value | (videoFits.value ? bit("video") : 0));
@@ -93,7 +93,8 @@ const rows = computed(() =>
 function endpoints(r: Row): number {
   const p = port.value;
   if (!p) return 0;
-  /* The old BIOS keyboard is the keyboard alone. */
+  /* The old BIOS keyboard is the keyboard alone, and there is one mouse: the
+     one for the pointer mode. */
   const fns = r.key === "usb_legacy" ? mask(r.fns) & (asked.value | bit("keyboard")) : mask(r.fns);
   return inEndpoints(p, fns);
 }

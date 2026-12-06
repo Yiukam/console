@@ -7,9 +7,16 @@
  *   one finger drag        move the pointer (relative)
  *   one finger tap         left click
  *   two finger tap         right click
+ *   three finger tap       middle click (paste on Linux, open a link in a new tab)
  *   two finger drag        scroll, or move the picture when zoomed in
  *   two finger pinch       zoom the picture
  *   long press then drag   hold left button and drag (select, drag-and-drop)
+ *   three finger swipe up  open the on-screen keyboard
+ *
+ * In direct mode a finger is the pointer itself, on an absolute mouse: a tap
+ * clicks where it lands, a drag moves the pointer under the finger, and a
+ * finger held still brings up a loupe over it; lifting it then clicks at the
+ * loupe's cross. Two and three fingers work as in the trackpad mode.
  *
  * With the stick on, a one-finger drag is a stick instead: its centre is where
  * the finger landed, and the pointer keeps moving while the finger is held off
@@ -54,6 +61,12 @@ export interface TouchOptions {
   stick: Ref<boolean>;
   /** The stick's speed, 1 = 100%. */
   stickSpeed: Ref<number>;
+  /** Direct mode (see above); off is the trackpad. */
+  direct?: Ref<boolean>;
+  /** A client point to the target's absolute 0..32767, or null off the picture. */
+  mapAbs?: (p: { clientX: number; clientY: number }) => { x: number; y: number } | null;
+  /** Three fingers swiped up. */
+  onThreeUp?: () => void;
 }
 
 /** The stick under the finger: centre in client px, thumb as -1..1 tilt. */
@@ -80,6 +93,7 @@ const ACCEL_MAX = 3.5;
 const PINCH_PX = 24;
 const ZOOM_MAX = 8;
 const STICK_RADIUS_PX = 60; /* finger travel for full tilt */
+const THREE_UP_PX = 60; /* three fingers travelling up this far open the keyboard */
 
 type TwoFingers = "undecided" | "pinch" | "pan" | "scroll";
 
@@ -88,12 +102,32 @@ function mid(e: TouchEvent) {
   return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
 }
 
+function avgX(e: TouchEvent) {
+  let x = 0;
+  for (let i = 0; i < e.touches.length; i++) x += e.touches[i].clientX;
+  return x / e.touches.length;
+}
+
+function avgY(e: TouchEvent) {
+  let y = 0;
+  for (let i = 0; i < e.touches.length; i++) y += e.touches[i].clientY;
+  return y / e.touches.length;
+}
+
 function spread(e: TouchEvent) {
   const [a, b] = [e.touches[0], e.touches[1]];
   return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 }
 
 export function useTouch(opts: TouchOptions) {
+  /** The loupe in direct mode: where the finger is, in client px; null when hidden. */
+  const loupe = ref<{ x: number; y: number } | null>(null);
+  /* Direct mode: the last absolute point the pointer was put at. */
+  let absAt: { x: number; y: number } | null = null;
+  /* Three fingers: where they started (average y), and whether the swipe fired. */
+  let three0 = 0;
+  let three0x = 0;
+  let threeDone = false;
   let startT = 0;
   let startX = 0;
   let startY = 0;
@@ -203,6 +237,9 @@ export function useTouch(opts: TouchOptions) {
   function reset() {
     stickEnd();
     clearLongPress();
+    loupe.value = null;
+    absAt = null;
+    threeDone = false;
     moved = false;
     maxFingers = 0;
     scrollAccum = 0;
@@ -228,6 +265,17 @@ export function useTouch(opts: TouchOptions) {
         startY = t.clientY;
         moved = false;
         scrollAccum = 0;
+        if (opts.direct?.value && opts.mapAbs) {
+          /* The pointer goes where the finger lands; a still finger brings the
+             loupe, and lifting it clicks there. */
+          absAt = opts.mapAbs(t);
+          if (absAt) opts.control.mouseAbsolute(0, absAt.x, absAt.y);
+          clearLongPress();
+          longPress = setTimeout(() => {
+            if (!moved) loupe.value = { x: lastX, y: lastY };
+          }, LONG_PRESS_MS);
+          return;
+        }
         if (opts.stick.value) stickBegin(t.clientX, t.clientY);
         /* Hold still for a moment to pick up the left button, then drag. */
         clearLongPress();
@@ -240,13 +288,28 @@ export function useTouch(opts: TouchOptions) {
       } else {
         /* A second finger cancels a pending press-to-drag, and the stick. */
         clearLongPress();
+        loupe.value = null;
         stickEnd();
         if (e.touches.length === 2) twoBegin(e, el);
+        if (e.touches.length === 3) {
+          three0 = avgY(e);
+          three0x = avgX(e);
+          threeDone = false;
+        }
       }
     };
 
     const onMove = (e: TouchEvent) => {
       e.preventDefault();
+      if (e.touches.length >= 3) {
+        /* Any travel ends the tap: a sideways swipe must not middle-click
+           (paste, on Linux). Up far enough is the keyboard gesture. */
+        if (Math.hypot(avgX(e) - three0x, avgY(e) - three0) > TAP_MOVE_PX) moved = true;
+        if (!threeDone && three0 - avgY(e) > THREE_UP_PX) {
+          threeDone = true; /* acted on when the fingers lift: see onEnd */
+        }
+        return;
+      }
       if (e.touches.length >= 2) {
         const m = mid(e);
         if (two === "undecided") {
@@ -293,6 +356,15 @@ export function useTouch(opts: TouchOptions) {
         moved = true;
         clearLongPress();
       }
+      if (opts.direct?.value && opts.mapAbs) {
+        const p = opts.mapAbs(t);
+        if (p) {
+          absAt = p;
+          opts.control.mouseAbsolute(0, p.x, p.y);
+        }
+        if (loupe.value) loupe.value = { x: t.clientX, y: t.clientY };
+        return;
+      }
       if (stickAt.value) {
         /* The frame loop moves the pointer; here only the tilt changes. */
         stickTilt(t.clientX, t.clientY);
@@ -323,16 +395,38 @@ export function useTouch(opts: TouchOptions) {
         /* One of several fingers lifted: keep going, but this is no longer a
            tap, and re-baseline on the finger that remains. */
         if (e.touches.length === 2) twoBegin(e, el);
-        moved = true;
-        lastX = e.touches[0].clientX;
-        lastY = e.touches[0].clientY;
+        /* Fingers of a quick multi-finger tap rarely lift at the same moment:
+           within the tap time it can still be one. */
+        if (performance.now() - startT >= TAP_MS) moved = true;
+        /* The finger left may not be the one that landed first: measure the
+           tap's travel from where it is now, not from the first finger. */
+        startX = lastX = e.touches[0].clientX;
+        startY = lastY = e.touches[0].clientY;
         return;
       }
 
+      if (threeDone) {
+        /* On the lift, not mid-swipe: a phone opens its own keyboard only
+           from a touch that ends. */
+        releaseButton(); /* a long-press drag may have the left button down */
+        opts.onThreeUp?.();
+        reset();
+        return;
+      }
+      if (opts.direct?.value && maxFingers === 1 && absAt) {
+        /* A tap, or a finger lifted off the loupe: click there. */
+        if (loupe.value || (!moved && performance.now() - startT < TAP_MS)) {
+          opts.control.mouseAbsolute(1, absAt.x, absAt.y);
+          opts.control.mouseAbsolute(0, absAt.x, absAt.y);
+        }
+        reset();
+        return;
+      }
       if (button) {
         releaseButton();
       } else if (!moved && performance.now() - startT < TAP_MS) {
-        const b = maxFingers >= 2 ? 2 : 1; /* two-finger tap = right click */
+        /* two fingers: right click; three or more: middle click */
+        const b = maxFingers >= 3 ? 4 : maxFingers === 2 ? 2 : 1;
         opts.control.mouseRelative(b, 0, 0);
         opts.control.mouseRelative(0, 0, 0);
       }
@@ -434,5 +528,5 @@ export function useTouch(opts: TouchOptions) {
     releaseButton();
   });
 
-  return { stickAt };
+  return { stickAt, loupe };
 }

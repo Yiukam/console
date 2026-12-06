@@ -385,7 +385,7 @@ export function useInput(opts: InputOptions) {
         }
         const esc = usageForCode("Escape");
         if (esc) {
-          control.keyboard(modifierMask(e), [...held, esc].slice(0, MAX_KEYS));
+          control.keyboard(modifierMask(e), [esc, ...held].slice(0, MAX_KEYS));
           send(e);
         }
         clearTimeout(escTimer);
@@ -471,5 +471,5 @@ export function useInput(opts: InputOptions) {
     control.mouseAbsolute(0, p.x, p.y);
   }
 
-  return { target, connection, controlState, updateState, usbVideo, control, engageFromPointer };
+  return { target, connection, controlState, updateState, usbVideo, control, engageFromPointer, mapToTarget };
 }

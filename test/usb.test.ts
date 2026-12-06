@@ -8,7 +8,8 @@ import { bit, fitsWith, fnsFromValues, heldNow, heldPoller, HELD_POLL_MS, inEndp
 const port = JSON.parse(
   readFileSync(new URL("../src/demo/fixtures/usb.json", import.meta.url), "utf8"),
 ) as UsbPort;
-const HID = bit("keyboard") | bit("pointer") | bit("relMouse");
+/* One mouse: the absolute one, unless mouse_mode is relative. */
+const HID = bit("keyboard") | bit("pointer");
 
 test("settings map to functions as the firmware maps them", () => {
   assert.equal(fnsFromValues({}), HID);
@@ -17,6 +18,8 @@ test("settings map to functions as the firmware maps them", () => {
   for (const pad of [2, 4, 5]) assert.equal(fnsFromValues({ usb_pad: pad, msc_enable: 1 }), bit("pad"));
   assert.equal(fnsFromValues({ usb_legacy: 1, msc_enable: 1, aud_usb: 1 }), bit("keyboard"));
   assert.equal(fnsFromValues({}, true), HID | bit("video"));
+  /* relative mode: the relative mouse in place of the absolute one */
+  assert.equal(fnsFromValues({ mouse_mode: 1 }), bit("keyboard") | bit("relMouse"));
 });
 
 test("the fixture covers every set", () => {
@@ -26,12 +29,13 @@ test("the fixture covers every set", () => {
   for (let m = 0; m < port.sets.length; m++) assert.equal(port.sets[m][0], inEndpoints(port, m));
 });
 
-test("gamepad, virtual media and serial fit, with no room left for screen sharing", () => {
+test("gamepad, virtual media and serial fit, and screen sharing takes the last endpoint", () => {
   const all = { usb_pad: 3, msc_enable: 1, usb_serial: 1 };
   const w = weigh(port, fnsFromValues(all));
-  assert.equal(w.inUsed, 7);
+  assert.equal(w.inUsed, 6);
   assert.ok(w.fits);
-  assert.ok(!weigh(port, fnsFromValues(all, true)).fits);
+  assert.ok(weigh(port, fnsFromValues(all, true)).fits);
+  assert.ok(!fitsWith(port, all, "usb_net", 1));
   /* the serial port goes in next to the pad and media, and back out */
   assert.ok(fitsWith(port, { usb_pad: 3, msc_enable: 1 }, "usb_serial", 1));
   assert.ok(fitsWith(port, all, "usb_serial", 0));
@@ -42,13 +46,15 @@ test("the USB network counts in the set, as the firmware counts it", () => {
   /* pad only and the old BIOS keyboard leave it out, as they leave out the rest */
   assert.equal(fnsFromValues({ usb_pad: 2, usb_net: 1 }), bit("pad"));
   assert.equal(fnsFromValues({ usb_legacy: 1, usb_net: 1 }), bit("keyboard"));
-  /* virtual media and the network take six; the serial port's two more do not fit */
+  /* virtual media and the network take five; the serial port's two more fit */
   const media_net = { msc_enable: 1, usb_net: 1 };
-  assert.equal(weigh(port, fnsFromValues(media_net)).inUsed, 6);
-  assert.ok(!fitsWith(port, media_net, "usb_serial", 1));
-  assert.ok(fitsWith(port, { msc_enable: 1 }, "usb_serial", 1));
-  /* and the network does not go in next to media and serial */
-  assert.ok(!fitsWith(port, { msc_enable: 1, usb_serial: 1 }, "usb_net", 1));
+  assert.equal(weigh(port, fnsFromValues(media_net)).inUsed, 5);
+  assert.ok(fitsWith(port, media_net, "usb_serial", 1));
+  assert.ok(fitsWith(port, { msc_enable: 1, usb_serial: 1 }, "usb_net", 1));
+  /* and the same in relative mode: either mouse costs one */
+  assert.ok(fitsWith(port, { ...media_net, mouse_mode: 1 }, "usb_serial", 1));
+  /* but a gamepad as well is one too many */
+  assert.ok(!fitsWith(port, { ...media_net, usb_serial: 1 }, "usb_pad", 3));
 });
 
 test("the USB network refuses what leaves it out, as the firmware refuses it", () => {

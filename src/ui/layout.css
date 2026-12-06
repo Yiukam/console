@@ -568,6 +568,24 @@
   margin: 0;
 }
 
+/* The checklist under "Waiting for the first frame" (ScreenView, waitChecks). */
+.screen-checks {
+  list-style: none;
+  margin: var(--space-2) 0;
+  padding: 0;
+  text-align: left;
+  font-size: 13px;
+}
+.screen-checks li {
+  margin: 2px 0;
+}
+.screen-checks li.ok span {
+  color: var(--ok);
+}
+.screen-checks li.bad span {
+  color: var(--warn);
+}
+
 .screen-message-icon {
   display: inline-flex;
   margin-bottom: var(--space-3);

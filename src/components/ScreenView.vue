@@ -1451,6 +1451,55 @@ const showOverlay = computed(
     !loaded.value),
 );
 
+/*
+ * Stuck on "Waiting for the first frame": after a while, say what is known and
+ * what to try, step by step, instead of a spinner that never ends. Each line
+ * is something this page can check itself.
+ */
+const WAIT_HINT_MS = 8000;
+const waitingLong = ref(false);
+let waitTimer = 0;
+const waitingPlain = computed(
+  () =>
+    showOverlay.value &&
+    !props.paused &&
+    !props.videoBlocked &&
+    !failed.value &&
+    !noSignal.value &&
+    !tooFast.value &&
+    codecError.value === null &&
+    !loaded.value,
+);
+watch(
+  waitingPlain,
+  (on) => {
+    clearTimeout(waitTimer);
+    waitingLong.value = false;
+    if (on) waitTimer = window.setTimeout(() => (waitingLong.value = true), WAIT_HINT_MS);
+  },
+  { immediate: true },
+);
+onUnmounted(() => clearTimeout(waitTimer));
+const waitChecks = computed(() => {
+  const h264 = props.status?.codec === "h264";
+  const rtc = wantRtc();
+  return [
+    { ok: props.status?.signal === true, text: t("The target sends a picture over HDMI") },
+    ...(h264
+      ? [
+          { ok: window.isSecureContext, text: t("The page is on HTTPS, which H.264 in the browser needs") },
+          { ok: "VideoDecoder" in window, text: t("This browser can decode H.264") },
+        ]
+      : []),
+    { ok: false, text: rtc ? t("No frame has come over WebRTC yet") : t("No frame has come over the WebSocket yet") },
+  ];
+});
+const waitHint = computed(() =>
+  wantRtc()
+    ? t("A firewall or VPN that drops UDP stops WebRTC. Turn WebRTC off in Settings > Video, or pick MJPEG in the video readout.")
+    : t("Pick MJPEG in the video readout: this page can always show it. If that stays dark too, restart the device."),
+);
+
 const screenshotCanvas = computed(() =>
   useWebsocket.value && !showOverlay.value && !props.textView ? canvas.value : null,
 );
@@ -1543,6 +1592,14 @@ const fitClass = computed(() =>
         <h2 v-else-if="codecError">{{ t("Cannot play this stream") }}</h2>
         <h2 v-else-if="failed">{{ t("Stream interrupted") }}</h2>
         <h2 v-else>{{ t("Waiting for the first frame...") }}</h2>
+        <template v-if="waitingLong">
+          <ul class="screen-checks">
+            <li v-for="c in waitChecks" :key="c.text" :class="c.ok ? 'ok' : 'bad'">
+              <span aria-hidden="true">{{ c.ok ? "\u2713" : "\u2717" }}</span> {{ c.text }}
+            </li>
+          </ul>
+          <p class="muted">{{ waitHint }}</p>
+        </template>
         <!-- The device's own sentence: it knows why, and inventing a second
              wording here would only disagree with Settings. -->
         <p v-if="videoBlocked" class="muted">{{ t(videoBlocked) }}</p>

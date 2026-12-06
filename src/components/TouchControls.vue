@@ -17,7 +17,7 @@
  * (virtualkeyboardpolicy="manual") and the keyboard's own geometry says
  * whether it is showing.
  */
-import { onUnmounted, ref, watch } from "vue";
+import { onMounted, onUnmounted, ref, watch } from "vue";
 import Icon from "./Icon.vue";
 
 
@@ -34,6 +34,10 @@ const props = defineProps<{
   /** The target's OS, where a layout differs between Windows and Linux. */
   os: string;
   stick: boolean;
+  /** Direct mode: the finger is the pointer (see useTouch). */
+  direct?: boolean;
+  /** Direct mode can be had: not in relative pointer mode. */
+  canDirect?: boolean;
   /* The keyboard button opens the console's own keyboard (the setting
      ui_touch_kbd), which the page shows and reports as open. */
   consoleKeyboard: boolean;
@@ -41,7 +45,7 @@ const props = defineProps<{
   /* A bar across the bottom instead of floating over the picture. */
   docked: boolean;
 }>();
-const emit = defineEmits<{ stick: [on: boolean]; keyboard: []; dock: [on: boolean] }>();
+const emit = defineEmits<{ stick: [on: boolean]; direct: [on: boolean]; keyboard: []; dock: [on: boolean] }>();
 
 /* Key positions that are not characters. */
 const ENTER = 0x28;
@@ -158,6 +162,13 @@ function padRelease() {
 
 onUnmounted(padRelease);
 
+/* Three fingers swiped up on the picture (useTouch): open the keyboard. */
+function openKeyboard() {
+  if (props.consoleKeyboard ? !props.consoleKeyboardOpen : !oskOpen.value) toggleKeyboard();
+}
+onMounted(() => window.addEventListener("espkvm:keyboard", openKeyboard));
+onUnmounted(() => window.removeEventListener("espkvm:keyboard", openKeyboard));
+
 function toggleKeyboard() {
   if (props.consoleKeyboard) {
     emit("keyboard");
@@ -221,6 +232,18 @@ function toggleKeyboard() {
         @click="emit('stick', !stick)"
       >
         <Icon name="stick" :size="22" />
+      </button>
+      <button
+        v-if="canDirect !== false"
+        type="button"
+        class="touch-btn"
+        :class="{ 'touch-btn-on': direct }"
+        :aria-label="t('Direct touch')"
+        :title="t('The finger is the pointer: a tap clicks where it lands, and a finger held still shows a loupe')"
+        :aria-pressed="direct"
+        @click="emit('direct', !direct)"
+      >
+        <Icon name="pointer" :size="22" />
       </button>
       <button
         type="button"

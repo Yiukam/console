@@ -48,7 +48,10 @@ export const USB_FN = {
 export type UsbFn = keyof typeof USB_FN;
 
 export const bit = (fn: UsbFn): number => 1 << USB_FN[fn];
-const HID = bit("keyboard") | bit("pointer") | bit("relMouse");
+/** Either mouse: the set has one of them unless a pad or the old BIOS keyboard takes the port. */
+export const hasMouse = (fns: number): boolean => (fns & MICE) !== 0;
+/* The port has one mouse, absolute or relative by mouse_mode. */
+const MICE = bit("pointer") | bit("relMouse");
 
 /* The settings that decide the set. Gamepad choices 2, 4 and 5 are "pad only". */
 export const USB_KEYS = ["usb_legacy", "usb_pad", "msc_enable", "usb_serial", "aud_usb", "usb_net"] as const;
@@ -62,7 +65,7 @@ export function fnsFromValues(v: Vals, video = false): number {
   const pad = num(v.usb_pad);
   if (PAD_ALONE.includes(pad)) return bit("pad");
   if (num(v.usb_legacy)) return bit("keyboard");
-  let fns = HID;
+  let fns = bit("keyboard") | (num(v.mouse_mode) === 1 ? bit("relMouse") : bit("pointer"));
   if (pad === 1 || pad === 3) fns |= bit("pad");
   if (num(v.msc_enable)) fns |= bit("msc");
   if (num(v.usb_serial)) fns |= bit("serial");

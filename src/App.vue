@@ -62,6 +62,7 @@ import type { Liveness } from "./video/liveness";
 import ToastHost from "./components/ToastHost.vue";
 import KeyboardPanel from "./components/KeyboardPanel.vue";
 import TouchControls from "./components/TouchControls.vue";
+import TouchLoupe from "./components/TouchLoupe.vue";
 import UpdateWidget from "./components/UpdateWidget.vue";
 import TrialBanner from "./components/TrialBanner.vue";
 import BrowserMediaBanner from "./components/BrowserMediaBanner.vue";
@@ -1060,6 +1061,15 @@ watchEffect(() => {
 const stickSpeed = computed(() => Number(values.value.mouse_sens ?? 100) / 100);
 const stickOn = ref(localStorage.getItem("espkvm.stick") === "1");
 const padMouseOn = ref(localStorage.getItem("espkvm.padmouse") === "1");
+/* Direct touch: the finger is the pointer, on the absolute mouse (useTouch). */
+const touchDirect = ref(localStorage.getItem("espkvm.touch.direct") === "1");
+watch(touchDirect, (on) => {
+  try {
+    localStorage.setItem("espkvm.touch.direct", on ? "1" : "0");
+  } catch {
+    /* a private window; it just will not be remembered */
+  }
+});
 /* The touch remote floats over the picture, or sits as a bar under it. */
 const showRemote = computed(
   () => touchMode.value && (!paused.value || textView.value) && !heldByOther.value,
@@ -1072,6 +1082,10 @@ const remoteProps = computed(() => ({
   layout: layout.value,
   os: targetOs.value,
   stick: stickOn.value,
+  direct: touchDirect.value,
+  /* In relative mode the port's mouse is relative: a tap could not land
+     where the finger is. */
+  canDirect: pointerMode.value !== "relative",
   consoleKeyboard: values.value.ui_touch_kbd !== 1,
   consoleKeyboardOpen: oskOpen.value,
   docked: remoteDocked.value,
@@ -1087,7 +1101,7 @@ watch([stickOn, padMouseOn, remoteDocked], ([stick, pad, docked]) => {
   }
 });
 
-const { stickAt } = useTouch({
+const { stickAt, loupe } = useTouch({
   surface,
   control: input.control,
   active: touchMode,
@@ -1098,6 +1112,9 @@ const { stickAt } = useTouch({
   fit,
   stick: stickOn,
   stickSpeed,
+  direct: computed(() => touchDirect.value && pointerMode.value !== "relative"),
+  mapAbs: (pt) => input.mapToTarget(pt),
+  onThreeUp: () => window.dispatchEvent(new Event("espkvm:keyboard")),
 });
 
 /* Another browser is driving this target. Input from here is ignored until the
@@ -3422,6 +3439,7 @@ const LED_BITS: Array<[number, string]> = [
             v-if="showRemote && !remoteDocked"
             v-bind="remoteProps"
             @stick="stickOn = $event"
+            @direct="touchDirect = $event"
             @keyboard="oskOpen = !oskOpen"
             @dock="remoteDocked = $event"
           />
@@ -3530,6 +3548,7 @@ const LED_BITS: Array<[number, string]> = [
         class="touch-side"
         v-bind="remoteProps"
         @stick="stickOn = $event"
+        @direct="touchDirect = $event"
         @keyboard="oskOpen = !oskOpen"
         @dock="remoteDocked = $event"
       />
@@ -3542,6 +3561,7 @@ const LED_BITS: Array<[number, string]> = [
       v-if="showRemote && remoteDocked && !touchSide"
       v-bind="remoteProps"
       @stick="stickOn = $event"
+      @direct="touchDirect = $event"
       @keyboard="oskOpen = !oskOpen"
       @dock="remoteDocked = $event"
     />
@@ -4159,6 +4179,7 @@ const LED_BITS: Array<[number, string]> = [
       :relative="pointerMode === 'relative'"
       @close="shortcutsOpen = false"
     />
+    <TouchLoupe :at="loupe" :surface="surface" :fit="fit" />
     <ToastHost />
   </div>
 
