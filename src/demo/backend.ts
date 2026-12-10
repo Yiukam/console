@@ -103,6 +103,8 @@ const PRESETS = [
   },
 ];
 let profileActive = 0;
+/* The agent token (MCP), as GET /api/v1/auth/agent-token reports it. */
+let demoAgent = { exists: false, input: false, power: false };
 let profileManual = false;
 let profileList: DemoProfile[] = [{ id: 0, name: "Default" }];
 
@@ -752,6 +754,8 @@ async function route(
       /* The weights are usb_budget.c's own, printed on a host. What is on
          the cable follows the demo's settings, as if it had just started.
          The demo board has no USB screen sharing. */
+      case "/api/v1/auth/agent-token":
+        return json(demoAgent);
       case "/api/v1/usb":
         return json({ ...usbFixture, on: fnsFromValues(settings) });
       case "/api/v1/tools":
@@ -963,6 +967,10 @@ async function route(
     tlsCustom = true;
     return json({ status: "stored", restarting: true });
   }
+  if (method === "DELETE" && path === "/api/v1/auth/agent-token") {
+    demoAgent = { exists: false, input: false, power: false };
+    return json({ status: "ok" });
+  }
   if (method === "DELETE" && (path === "/api/v1/auth/token" || path === "/api/v1/system/coredump")) {
     return json({ status: "ok" });
   }
@@ -1067,6 +1075,16 @@ async function route(
         return json(demoUploadCancel());
       case "/api/v1/captures/upload/test":
         return json(demoUploadTest());
+      /* The agent token for MCP: shown once, with what it may do kept. */
+      case "/api/v1/auth/agent-token": {
+        const b = (await bodyJson(init, req)) as { input?: boolean; power?: boolean };
+        demoAgent = { exists: true, input: Boolean(b.input), power: Boolean(b.power) };
+        return json({
+          token: Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) =>
+            x.toString(16).padStart(2, "0"),
+          ).join(""),
+        });
+      }
       /* A viewing token: shown once, as on the device. */
       case "/api/v1/auth/token":
         return json({

@@ -66,6 +66,38 @@ export async function revokeViewToken(): Promise<void> {
   if (!res.ok) throw new Error(t("revoke failed ({status})", { status: res.status }));
 }
 
+/*
+ * The agent token: what an MCP client sends to /mcp instead of signing in.
+ * Reading the screen comes with it; typing and power are granted when it is
+ * made. Like the viewing token, only a hash is kept and it is shown once.
+ */
+export interface AgentToken {
+  exists: boolean;
+  input: boolean;
+  power: boolean;
+}
+
+export async function loadAgentToken(): Promise<AgentToken> {
+  const res = await fetch("/api/v1/auth/agent-token", { headers: CONSOLE_HEADER });
+  if (res.status === 401) noteSignedOut();
+  if (!res.ok) throw new Error(t("could not read the agent token ({status})", { status: res.status }));
+  const body = (await res.json()) as Partial<AgentToken>;
+  return { exists: Boolean(body.exists), input: Boolean(body.input), power: Boolean(body.power) };
+}
+
+export async function createAgentToken(input: boolean, power: boolean): Promise<string> {
+  const body = await postJson("/api/v1/auth/agent-token", { input, power });
+  const token = String(body.token ?? "");
+  if (!token) throw new Error(t("the device did not return a token"));
+  return token;
+}
+
+export async function revokeAgentToken(): Promise<void> {
+  const res = await fetch("/api/v1/auth/agent-token", { method: "DELETE", headers: CONSOLE_HEADER });
+  if (res.status === 401) noteSignedOut();
+  if (!res.ok) throw new Error(t("revoke failed ({status})", { status: res.status }));
+}
+
 async function postJson(url: string, body: unknown): Promise<Record<string, unknown>> {
   const res = await fetch(url, {
     method: "POST",

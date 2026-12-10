@@ -62,6 +62,7 @@ import { restartPending } from "../state/restartPending";
 import { TIME_ZONES, browserZone, zoneName, zoneOptions } from "../state/timezones";
 import { toast } from "../state/toasts";
 import TwoFactor from "./TwoFactor.vue";
+import AgentToken from "./AgentToken.vue";
 import PushBrowsers from "./PushBrowsers.vue";
 import LanguagePicker from "./LanguagePicker.vue";
 import TailscaleStatus from "./TailscaleStatus.vue";
@@ -2037,6 +2038,8 @@ async function doRevertCert() {
           </div>
           </div>
         </details>
+
+        <AgentToken v-if="currentSection === 'security'" :agent-api="Number(props.values.agent_api ?? 0) !== 0" />
 
         <ViewerAccount v-if="currentSection === 'security' && signedIn" />
 
