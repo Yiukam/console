@@ -26,6 +26,8 @@ import AutomationPanel from "./components/AutomationPanel.vue";
 import RegionOverlay from "./components/RegionOverlay.vue";
 import WelcomeProfiles from "./components/WelcomeProfiles.vue";
 import FeatureTour from "./components/FeatureTour.vue";
+import ReportDialog from "./components/ReportDialog.vue";
+import BoardAskBanner from "./components/BoardAskBanner.vue";
 import ShortcutHelp from "./components/ShortcutHelp.vue";
 import ViewersWidget from "./components/ViewersWidget.vue";
 import { TOUR_FEATURES, featureShown, newSince, tourDue } from "./ui/tour";
@@ -118,6 +120,7 @@ import { loadSession, logout, type SessionState } from "./state/auth";
 import { toast } from "./state/toasts";
 import { reportTracker, usbNetView } from "./state/usbNet";
 import { createProfile, dismissAsk, loadProfiles, ownValue, profiles } from "./state/profiles";
+import { reportOpen } from "./state/report";
 import { recordVideo } from "./state/videoHistory";
 import {
   draft as areaDraft,
@@ -2627,6 +2630,7 @@ const paletteCommands = computed<Command[]>(() => {
 
   /* Help and the rest */
   add({ id: "help:keys", title: t("Keyboard shortcuts"), group: t("Help"), hint: "?", run: () => (shortcutsOpen.value = true) });
+  add({ id: "help:report", title: t("Report a problem"), group: t("Help"), keywords: "bug issue github log", run: () => (reportOpen.value = "bug") });
   add({ id: "help:tour", title: t("What this device can do"), group: t("Help"), keywords: "tour features overview", run: () => openTour() });
   add({ id: "console:reload", title: t("Reload the console"), group: t("Console"), run: () => reload() });
   add({ id: "console:signout", title: t("Sign out"), group: t("Console"), keywords: "log out logout", run: () => signOutFromRail() });
@@ -2938,6 +2942,7 @@ const LED_BITS: Array<[number, string]> = [
     </div>
     <TrialBanner :system="system" @kept="trialKept" />
     <BrowserMediaBanner />
+    <BoardAskBanner v-if="online && !signedInToWatch && !showUpdAsk && !showWelcome && !showTour" :system="system" :status="status" />
     <div v-if="suggested" class="update-banner" role="status">
       <span>
         {{
@@ -4178,6 +4183,17 @@ const LED_BITS: Array<[number, string]> = [
       :watch-only="signedInToWatch"
       :relative="pointerMode === 'relative'"
       @close="shortcutsOpen = false"
+    />
+    <ReportDialog
+      v-if="reportOpen"
+      :kind="reportOpen"
+      :system="system"
+      :status="status"
+      :caps="caps"
+      :values="values"
+      :latency="latencyText"
+      :log-allowed="!signedInToWatch"
+      @close="reportOpen = null"
     />
     <TouchLoupe :at="loupe" :surface="surface" :fit="fit" />
     <ToastHost />

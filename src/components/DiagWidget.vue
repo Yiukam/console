@@ -11,6 +11,7 @@ import Icon from "./Icon.vue";
 import { computed, ref } from "vue";
 
 import { CONSOLE_HEADER, logUrl, type SystemInfo } from "../state/device";
+import { boardAsk, reportOpen, type ReportKind } from "../state/report";
 import { t } from "../i18n";
 
 /* The feedback thread in Discussions. */
@@ -22,6 +23,11 @@ const emit = defineEmits<{ liveLog: [] }>();
 const open = ref(false);
 const root = ref<HTMLElement | null>(null);
 useRailPopup(root, open);
+
+function report(kind: ReportKind) {
+  open.value = false;
+  reportOpen.value = kind;
+}
 
 const tempLabel = computed(() => {
   const c = props.system?.tempC ?? 0;
@@ -151,12 +157,14 @@ async function eraseDump() {
         -->
         <p class="dw-log">
           <span class="dw-row">
+            <button type="button" class="btn btn-sm" @click="report('bug')">
+              {{ t("Report a problem") }}
+            </button>
+            <button v-if="boardAsk" type="button" class="btn btn-sm" @click="report('board')">
+              {{ t("Say how this board works") }}
+            </button>
             <a :href="FEEDBACK_URL" target="_blank" rel="noopener" class="btn btn-sm">
               {{ t("Tell me what you think") }}
-            </a>
-            <a href="https://github.com/espkvm/espkvm/issues/new" target="_blank" rel="noopener"
-              class="btn btn-sm">
-              {{ t("Report a bug") }}
             </a>
             <a href="https://github.com/espkvm/espkvm#if-it-does-not-work" target="_blank"
               rel="noopener" class="btn btn-sm btn-quiet">
@@ -165,7 +173,7 @@ async function eraseDump() {
           </span>
           <span class="muted">
             {{ t("What you like, what gets in your way, what is missing \u2014 one line is plenty.") }}
-            {{ t("A bug report goes better with the log above.") }}
+            {{ t("A report comes with the device's figures and log, and you see all of it first.") }}
           </span>
         </p>
       </div>

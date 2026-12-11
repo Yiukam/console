@@ -2344,6 +2344,31 @@
       }
     },
     {
+      "key": "wifi_band",
+      "section": "network",
+      "group": "WiFi",
+      "title": "WiFi band",
+      "help": "Auto joins the strongest access point on either band. Pick one band if the link on the other is slow or drops where the device stands. The log names the channel, the band and the signal after each connection.",
+      "type": "enum",
+      "choices": [
+        "auto",
+        "2g",
+        "5g"
+      ],
+      "labels": [
+        "Auto",
+        "2.4 GHz only",
+        "5 GHz only"
+      ],
+      "default": 0,
+      "requires": "wifi",
+      "reboot": true,
+      "showIf": {
+        "key": "net_mode",
+        "ne": 0
+      }
+    },
+    {
       "key": "ap_open",
       "section": "network",
       "group": "WiFi",

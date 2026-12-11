@@ -607,6 +607,7 @@ const IMAGE_BYTES = 2_531_712;
 function fakeManifest(): Json {
   return {
     version: NEXT_VERSION,
+    board: "p4-eth",
     file: `espkvm-${NEXT_VERSION}-p4-eth.bin`,
     size: IMAGE_BYTES,
     released: new Date().toISOString().slice(0, 10),

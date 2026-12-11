@@ -45,6 +45,7 @@ import {
   watchPct,
   watchStep,
 } from "../state/restart";
+import { askFrom, boardAsk } from "../state/report";
 import { reportSeen, seenUrl } from "../state/seen";
 import { t } from "../i18n";
 import { toast } from "../state/toasts";
@@ -286,6 +287,11 @@ watch([release, () => props.system?.installId], ([rel, id]) => {
   if (!rel) return;
   const s = props.system;
   reportSeen(seenUrl(updateUrl.value, id, s?.boardId, s?.version, s?.chipRev), id);
+});
+
+/* The same check says whether the project waits for a word about this board. */
+watch([release, () => props.system?.boardId], ([rel, id]) => {
+  boardAsk.value = askFrom(rel?.ask, rel?.board, id);
 });
 
 /**

@@ -25,6 +25,7 @@ import type { VideoStatus } from "../state/device";
 import { toast } from "../state/toasts";
 import { t } from "../i18n";
 import { copyToClipboard } from "../ui/clipboard";
+import { reportOpen } from "../state/report";
 import { inputRtt } from "../input/control";
 import { browserLag, drawn, transport } from "../video/stream";
 import { createLiveness, type Liveness } from "../video/liveness";
@@ -408,6 +409,9 @@ function rate(kbps: number): string {
             {{ measuring ? t("Wait...") : t("Measure the delay") }}
           </button>
           <span v-if="latency" class="vw-lat-out mono">{{ latency }}</span>
+          <button type="button" class="btn btn-sm btn-quiet" @click="open = false; reportOpen = 'bug'">
+            {{ t("Report a problem") }}
+          </button>
         </div>
       </div>
     </Teleport>

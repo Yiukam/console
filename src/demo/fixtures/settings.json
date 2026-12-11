@@ -91,6 +91,7 @@
   "net_ipv6": true,
   "net_mode": 0,
   "wifi_ssid": "",
+  "wifi_band": 0,
   "ap_open": false,
   "net_fallback": 0,
   "setup_ap": true,

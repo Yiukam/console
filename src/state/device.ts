@@ -1450,6 +1450,9 @@ export interface FirmwareRelease {
   released?: string;
   /** Where a human can read what changed. */
   notes?: string;
+  /** The board the image is for, and what the project asks its owners (report.ts). */
+  board?: string;
+  ask?: string;
 }
 
 export async function fetchRelease(manifestUrl: string): Promise<FirmwareRelease> {
@@ -1461,6 +1464,8 @@ export async function fetchRelease(manifestUrl: string): Promise<FirmwareRelease
     size?: number;
     released?: string;
     notes?: string;
+    board?: string;
+    ask?: string;
   };
   if (!body.version || !body.file) throw new Error(t("the update manifest is missing a version"));
   return {
@@ -1469,6 +1474,8 @@ export async function fetchRelease(manifestUrl: string): Promise<FirmwareRelease
     size: body.size,
     released: body.released,
     notes: webLink(body.notes),
+    board: body.board,
+    ask: body.ask,
   };
 }
 
