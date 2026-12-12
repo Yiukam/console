@@ -788,7 +788,8 @@
 }
 
 /* Bring-your-own certificate: a monospace PEM box and its actions. */
-.cert-input {
+.cert-input,
+.lines-input {
   width: 100%;
   resize: vertical;
   min-height: 120px;

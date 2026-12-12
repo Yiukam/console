@@ -1990,7 +1990,11 @@ const conns = computed<Conn[]>(() => {
     const where = w.address ? ` - ${w.address}` : "";
     list.push({
       id: "vpn",
-      title: w.up ? `WireGuard${where}` : t("WireGuard - connecting to the peer"),
+      title: w.up
+        ? `${w.awg ? "AmneziaWG" : "WireGuard"}${where}`
+        : w.awg
+          ? t("AmneziaWG - connecting to the peer")
+          : t("WireGuard - connecting to the peer"),
       state: w.up ? "on" : "idle",
     });
   } else if (ts?.enabled) {
@@ -4236,6 +4240,7 @@ const LED_BITS: Array<[number, string]> = [
         :values="values"
         :caps="caps"
         :wg-public-key="system?.wg?.publicKey ?? ''"
+        :wg-error="system?.wg?.error ?? ''"
         :ts="system?.ts"
         :firmware="system?.version"
         :find-screen="findThisScreen"

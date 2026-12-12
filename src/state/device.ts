@@ -48,6 +48,8 @@ export interface Setting {
   secret?: boolean;
   /** A string of printable ASCII only (0x20-0x7e), e.g. the VNC password. */
   ascii?: boolean;
+  /** A string of several lines: drawn as a text box. */
+  lines?: boolean;
   /** An INT that is a GPIO number: render a pin picker (free GPIOs + None). */
   pin?: boolean;
   /** A device profile may hold its own value (see state/profiles.ts). */
@@ -362,8 +364,10 @@ export interface SystemInfo {
   /**
    * Classic WireGuard tunnel state. `enabled` - on and started; `up` - a
    * handshake with the peer completed. `publicKey` is the device's own key.
+   * `awg` - it speaks AmneziaWG. `error` - why it is not running, when the
+   * settings are at fault.
    */
-  wg?: { enabled: boolean; up: boolean; address: string; publicKey: string };
+  wg?: { enabled: boolean; up: boolean; address: string; publicKey: string; awg?: boolean; error?: string };
   /**
    * Native Tailscale state, when the firmware reports it.
    * `enabled` - turned on and started; `up` - registered with the control plane

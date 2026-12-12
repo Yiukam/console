@@ -358,8 +358,8 @@
         "Screenshot",
         "Timelapse"
       ],
-      "default": 0,
-      "mask": true
+      "mask": true,
+      "default": 0
     },
     {
       "key": "rec_subs",
@@ -441,7 +441,7 @@
       "section": "input",
       "group": "Pointer",
       "title": "Pointer mode",
-      "help": "Absolute puts the target's cursor exactly where you click and is the right choice almost always. Relative is for software that captures the pointer, such as games and 3D viewers, and for SteamOS in game mode, where the absolute one does not move. In relative mode the console hides your own cursor while in control, so the target's is the only one; Esc gives it back.",
+      "help": "Absolute puts the target's cursor exactly where you click and is the right choice almost always. Relative is for software that captures the pointer, such as games and 3D viewers, and for SteamOS in game mode, where the absolute one does not move. In relative mode the console hides your own cursor while in control, so the target's is the only one; Esc gives it back. The target gets one USB mouse, of the kind picked here, so a change unplugs the device from the target for a moment.",
       "type": "enum",
       "choices": [
         "absolute",
@@ -800,6 +800,7 @@
         "PCF8523"
       ],
       "default": 0,
+      "requires": "gpio_header",
       "reboot": true
     },
     {
@@ -814,6 +815,7 @@
         "Its own pins"
       ],
       "default": 0,
+      "requires": "gpio_header",
       "reboot": true,
       "showIf": {
         "key": "rtc_chip",
@@ -830,6 +832,7 @@
       "min": -1,
       "max": 54,
       "default": -1,
+      "requires": "gpio_header",
       "reboot": true,
       "pin": true,
       "showIf": {
@@ -847,6 +850,7 @@
       "min": -1,
       "max": 54,
       "default": -1,
+      "requires": "gpio_header",
       "reboot": true,
       "pin": true,
       "showIf": {
@@ -969,8 +973,8 @@
       "type": "string",
       "maxLength": 100,
       "default": "",
-      "secret": true,
       "requires": "notify",
+      "secret": true,
       "showIf": {
         "key": "notify_enable",
         "eq": 1
@@ -1184,7 +1188,7 @@
       "key": "msc_url",
       "section": "storage_hidden",
       "title": "Image URL",
-      "help": "An image on a web server that the target boots without it being copied to the card, used while the mounted image is \"@url\". The server must answer HTTP Range requests.",
+      "help": "An image on a web server that the target boots without it being copied to the card, used while the mounted image is \"@url\". The server must answer HTTP Range requests. Secret: a link may carry a password or a signed token.",
       "type": "string",
       "maxLength": 500,
       "default": "",
@@ -1219,7 +1223,8 @@
       "title": "Enable ATX control",
       "help": "Requires optocouplers wired to the target's front-panel header.",
       "type": "bool",
-      "default": 0
+      "default": 0,
+      "requires": "gpio_header"
     },
     {
       "key": "atx_pwr_gpio",
@@ -1231,6 +1236,7 @@
       "min": -1,
       "max": 54,
       "default": 46,
+      "requires": "gpio_header",
       "reboot": true,
       "pin": true,
       "showIf": {
@@ -1248,6 +1254,7 @@
       "min": -1,
       "max": 54,
       "default": 47,
+      "requires": "gpio_header",
       "reboot": true,
       "pin": true,
       "showIf": {
@@ -1265,6 +1272,7 @@
       "min": -1,
       "max": 54,
       "default": -1,
+      "requires": "gpio_header",
       "reboot": true,
       "pin": true,
       "showIf": {
@@ -1282,6 +1290,7 @@
       "min": -1,
       "max": 54,
       "default": -1,
+      "requires": "gpio_header",
       "reboot": true,
       "pin": true,
       "showIf": {
@@ -1300,6 +1309,7 @@
       "max": 2000,
       "unit": "ms",
       "default": 200,
+      "requires": "gpio_header",
       "showIf": {
         "key": "atx_enable",
         "eq": 1
@@ -1316,6 +1326,7 @@
       "max": 15000,
       "unit": "ms",
       "default": 5000,
+      "requires": "gpio_header",
       "showIf": {
         "key": "atx_enable",
         "eq": 1
@@ -1329,6 +1340,7 @@
       "help": "On to press the button when the GPIO drives high (high-level-trigger optocoupler modules). Turn off if your module presses on a low.",
       "type": "bool",
       "default": 1,
+      "requires": "gpio_header",
       "showIf": {
         "key": "atx_enable",
         "eq": 1
@@ -1342,6 +1354,7 @@
       "help": "On if the LED sense reads high when the target is powered. Flip it if the reported power state is inverted.",
       "type": "bool",
       "default": 1,
+      "requires": "gpio_header",
       "showIf": {
         "key": "atx_enable",
         "eq": 1
@@ -1373,6 +1386,7 @@
       "min": -1,
       "max": 54,
       "default": -1,
+      "requires": "gpio_header",
       "pin": true,
       "showIf": {
         "key": "kvmsw_mode",
@@ -1409,6 +1423,7 @@
         "Text command"
       ],
       "default": 0,
+      "requires": "gpio_header",
       "showIf": {
         "key": "kvmsw_mode",
         "eq": 3
@@ -1423,6 +1438,7 @@
       "type": "string",
       "maxLength": 95,
       "default": "",
+      "requires": "gpio_header",
       "ascii": true,
       "showIf": {
         "key": "kvmsw_proto",
@@ -1454,6 +1470,7 @@
       "min": -1,
       "max": 54,
       "default": -1,
+      "requires": "gpio_header",
       "pin": true,
       "showIf": {
         "key": "kvmsw_mode",
@@ -1470,6 +1487,7 @@
       "min": -1,
       "max": 54,
       "default": -1,
+      "requires": "gpio_header",
       "pin": true,
       "showIf": {
         "key": "kvmsw_mode",
@@ -1494,6 +1512,7 @@
         "921600"
       ],
       "default": 0,
+      "requires": "gpio_header",
       "showIf": {
         "key": "kvmsw_mode",
         "eq": 3
@@ -1507,6 +1526,7 @@
       "help": "On when the GPIO goes straight to the side of the switch's button that is not ground, with the grounds joined: a press pulls it low, and between presses the pin lets go. Only if that side is at 3.3 V or less. Off for an optocoupler module that presses on a high.",
       "type": "bool",
       "default": 1,
+      "requires": "gpio_header",
       "showIf": {
         "key": "kvmsw_mode",
         "eq": 1
@@ -1552,6 +1572,7 @@
       "max": 2000,
       "unit": "ms",
       "default": 200,
+      "requires": "gpio_header",
       "showIf": {
         "key": "kvmsw_mode",
         "eq": 1
@@ -1567,6 +1588,7 @@
       "min": -1,
       "max": 54,
       "default": -1,
+      "requires": "gpio_header",
       "pin": true,
       "showIf": {
         "key": "kvmsw_mode",
@@ -1581,6 +1603,7 @@
       "help": "On if the LED input reads high while the first machine is selected.",
       "type": "bool",
       "default": 1,
+      "requires": "gpio_header",
       "showIf": {
         "key": "kvmsw_led_gpio",
         "ne": -1
@@ -1603,7 +1626,7 @@
       "section": "buttons",
       "group": "Button 1",
       "title": "A short press",
-      "help": "What a short press does: the target's power button, a hard power off, reset, Wake-on-LAN, a runbook (named below), saving the dashcam's last seconds as a clip, or a screenshot to the card. On a board with WiFi it can also change the connection, which restarts the device: \"hotspot on/off\" goes to its own hotspot and back to the mode it had, \"next network mode\" steps through them all, \"Ethernet / WiFi\" swaps the two. \"next display page\" and \"display on/off\" drive the status display.",
+      "help": "What a short press does: the target's power button, a hard power off, reset, Wake-on-LAN, a runbook (named below), saving the dashcam's last seconds as a clip, or a screenshot to the card. On a board with WiFi it can also change the connection, which restarts the device: \"hotspot on/off\" goes to its own hotspot and back to the mode it had, \"next network mode\" steps through them all, \"Ethernet / WiFi\" swaps the two. \"next display page\" and \"display on/off\" drive the status display. \"power on over USB\" sends the wake signal a keyboard sends. \"menu on the screen\" opens a menu on the status display: a short press moves to the next item, a hold picks it, and Back at the end closes it. \"next machine\" presses the KVM switch's button.",
       "type": "enum",
       "choices": [
         "nothing",
@@ -1618,7 +1641,10 @@
         "next network mode",
         "Ethernet / WiFi",
         "next display page",
-        "display on/off"
+        "display on/off",
+        "power on over USB",
+        "menu on the screen",
+        "next machine"
       ],
       "default": 0,
       "showIf": {
@@ -1646,7 +1672,10 @@
         "next network mode",
         "Ethernet / WiFi",
         "next display page",
-        "display on/off"
+        "display on/off",
+        "power on over USB",
+        "menu on the screen",
+        "next machine"
       ],
       "default": 0,
       "showIf": {
@@ -1702,7 +1731,7 @@
       "section": "buttons",
       "group": "Button 2",
       "title": "A short press",
-      "help": "What a short press does: the target's power button, a hard power off, reset, Wake-on-LAN, a runbook (named below), saving the dashcam's last seconds as a clip, or a screenshot to the card. On a board with WiFi it can also change the connection, which restarts the device: \"hotspot on/off\" goes to its own hotspot and back to the mode it had, \"next network mode\" steps through them all, \"Ethernet / WiFi\" swaps the two. \"next display page\" and \"display on/off\" drive the status display.",
+      "help": "What a short press does: the target's power button, a hard power off, reset, Wake-on-LAN, a runbook (named below), saving the dashcam's last seconds as a clip, or a screenshot to the card. On a board with WiFi it can also change the connection, which restarts the device: \"hotspot on/off\" goes to its own hotspot and back to the mode it had, \"next network mode\" steps through them all, \"Ethernet / WiFi\" swaps the two. \"next display page\" and \"display on/off\" drive the status display. \"power on over USB\" sends the wake signal a keyboard sends. \"menu on the screen\" opens a menu on the status display: a short press moves to the next item, a hold picks it, and Back at the end closes it. \"next machine\" presses the KVM switch's button.",
       "type": "enum",
       "choices": [
         "nothing",
@@ -1717,7 +1746,10 @@
         "next network mode",
         "Ethernet / WiFi",
         "next display page",
-        "display on/off"
+        "display on/off",
+        "power on over USB",
+        "menu on the screen",
+        "next machine"
       ],
       "default": 0,
       "showIf": {
@@ -1745,7 +1777,10 @@
         "next network mode",
         "Ethernet / WiFi",
         "next display page",
-        "display on/off"
+        "display on/off",
+        "power on over USB",
+        "menu on the screen",
+        "next machine"
       ],
       "default": 0,
       "showIf": {
@@ -1801,7 +1836,7 @@
       "section": "buttons",
       "group": "Button 3",
       "title": "A short press",
-      "help": "What a short press does: the target's power button, a hard power off, reset, Wake-on-LAN, a runbook (named below), saving the dashcam's last seconds as a clip, or a screenshot to the card. On a board with WiFi it can also change the connection, which restarts the device: \"hotspot on/off\" goes to its own hotspot and back to the mode it had, \"next network mode\" steps through them all, \"Ethernet / WiFi\" swaps the two. \"next display page\" and \"display on/off\" drive the status display.",
+      "help": "What a short press does: the target's power button, a hard power off, reset, Wake-on-LAN, a runbook (named below), saving the dashcam's last seconds as a clip, or a screenshot to the card. On a board with WiFi it can also change the connection, which restarts the device: \"hotspot on/off\" goes to its own hotspot and back to the mode it had, \"next network mode\" steps through them all, \"Ethernet / WiFi\" swaps the two. \"next display page\" and \"display on/off\" drive the status display. \"power on over USB\" sends the wake signal a keyboard sends. \"menu on the screen\" opens a menu on the status display: a short press moves to the next item, a hold picks it, and Back at the end closes it. \"next machine\" presses the KVM switch's button.",
       "type": "enum",
       "choices": [
         "nothing",
@@ -1816,7 +1851,10 @@
         "next network mode",
         "Ethernet / WiFi",
         "next display page",
-        "display on/off"
+        "display on/off",
+        "power on over USB",
+        "menu on the screen",
+        "next machine"
       ],
       "default": 0,
       "showIf": {
@@ -1844,7 +1882,10 @@
         "next network mode",
         "Ethernet / WiFi",
         "next display page",
-        "display on/off"
+        "display on/off",
+        "power on over USB",
+        "menu on the screen",
+        "next machine"
       ],
       "default": 0,
       "showIf": {
@@ -1900,7 +1941,7 @@
       "section": "buttons",
       "group": "Button 4",
       "title": "A short press",
-      "help": "What a short press does: the target's power button, a hard power off, reset, Wake-on-LAN, a runbook (named below), saving the dashcam's last seconds as a clip, or a screenshot to the card. On a board with WiFi it can also change the connection, which restarts the device: \"hotspot on/off\" goes to its own hotspot and back to the mode it had, \"next network mode\" steps through them all, \"Ethernet / WiFi\" swaps the two. \"next display page\" and \"display on/off\" drive the status display.",
+      "help": "What a short press does: the target's power button, a hard power off, reset, Wake-on-LAN, a runbook (named below), saving the dashcam's last seconds as a clip, or a screenshot to the card. On a board with WiFi it can also change the connection, which restarts the device: \"hotspot on/off\" goes to its own hotspot and back to the mode it had, \"next network mode\" steps through them all, \"Ethernet / WiFi\" swaps the two. \"next display page\" and \"display on/off\" drive the status display. \"power on over USB\" sends the wake signal a keyboard sends. \"menu on the screen\" opens a menu on the status display: a short press moves to the next item, a hold picks it, and Back at the end closes it. \"next machine\" presses the KVM switch's button.",
       "type": "enum",
       "choices": [
         "nothing",
@@ -1915,7 +1956,10 @@
         "next network mode",
         "Ethernet / WiFi",
         "next display page",
-        "display on/off"
+        "display on/off",
+        "power on over USB",
+        "menu on the screen",
+        "next machine"
       ],
       "default": 0,
       "showIf": {
@@ -1943,7 +1987,10 @@
         "next network mode",
         "Ethernet / WiFi",
         "next display page",
-        "display on/off"
+        "display on/off",
+        "power on over USB",
+        "menu on the screen",
+        "next machine"
       ],
       "default": 0,
       "showIf": {
@@ -1985,7 +2032,8 @@
       "title": "Serial console",
       "help": "The target's serial port, for a machine with no screen at all - a NAS, a router, a server - or one that shows its BIOS over serial. Wire the target's TX to the RX pin below and its RX to the TX pin, plus ground. 3.3 V logic (a Raspberry Pi, a router's header) goes straight in; a real RS-232 port (9-pin, +-12 V) needs a MAX3232 module in between, or it damages the pin.",
       "type": "bool",
-      "default": 0
+      "default": 0,
+      "requires": "gpio_header"
     },
     {
       "key": "usb_serial",
@@ -2018,6 +2066,7 @@
       "min": -1,
       "max": 54,
       "default": -1,
+      "requires": "gpio_header",
       "pin": true,
       "showIf": {
         "key": "ser_enable",
@@ -2034,6 +2083,7 @@
       "min": -1,
       "max": 54,
       "default": -1,
+      "requires": "gpio_header",
       "pin": true,
       "showIf": {
         "key": "ser_enable",
@@ -2058,6 +2108,7 @@
         "921600"
       ],
       "default": 4,
+      "requires": "gpio_header",
       "showIf": {
         "key": "ser_enable",
         "eq": 1
@@ -2070,7 +2121,8 @@
       "title": "HDMI audio",
       "help": "The capture board sends the HDMI sound as I2S on three wires: bit clock (BCLK or SCK), word clock (WS, LRCK or WFS) and data (SD or DATA). Wire them to three free pins, plus ground, and pick those pins below. On the Geekworm C790 they are on the J4 header.",
       "type": "bool",
-      "default": 0
+      "default": 0,
+      "requires": "gpio_header"
     },
     {
       "key": "aud_bclk",
@@ -2082,6 +2134,7 @@
       "min": -1,
       "max": 54,
       "default": -1,
+      "requires": "gpio_header",
       "pin": true,
       "showIf": {
         "key": "aud_enable",
@@ -2098,6 +2151,7 @@
       "min": -1,
       "max": 54,
       "default": -1,
+      "requires": "gpio_header",
       "pin": true,
       "showIf": {
         "key": "aud_enable",
@@ -2114,9 +2168,48 @@
       "min": -1,
       "max": 54,
       "default": -1,
+      "requires": "gpio_header",
       "pin": true,
       "showIf": {
         "key": "aud_enable",
+        "eq": 1
+      }
+    },
+    {
+      "key": "aud_usb",
+      "section": "audio",
+      "group": "Sound over USB",
+      "title": "Sound over USB",
+      "help": "For a board that cannot take the sound from HDMI. The target gets a USB speaker, \"ESP-KVM Speaker\"; pick it as the sound output there, and what it plays comes to the console and the recordings. The target's own speakers go quiet while it is picked, and a BIOS plays nothing to it. When on, it is used instead of HDMI audio. Takes effect after a restart.",
+      "type": "bool",
+      "default": 0,
+      "requires": "hid",
+      "reboot": true
+    },
+    {
+      "key": "spk_knock",
+      "section": "audio",
+      "group": "Speaker",
+      "title": "Knock when someone connects",
+      "help": "A quiet knock-knock on the board's own speaker when a console is opened, at most once in 30 s. Needs a speaker on the board's speaker connector.",
+      "type": "bool",
+      "default": 0,
+      "requires": "speaker"
+    },
+    {
+      "key": "spk_volume",
+      "section": "audio",
+      "group": "Speaker",
+      "title": "Volume",
+      "help": "How loud the knock is.",
+      "type": "int",
+      "min": 5,
+      "max": 100,
+      "unit": "%",
+      "default": 40,
+      "requires": "speaker",
+      "showIf": {
+        "key": "spk_knock",
         "eq": 1
       }
     },
@@ -2219,6 +2312,17 @@
       "help": "Also answer on an IPv6 address, alongside IPv4. There is nothing to configure: the address comes from the router's advertisements. Turn it off to keep the device off IPv6 entirely.",
       "type": "bool",
       "default": 1,
+      "reboot": true
+    },
+    {
+      "key": "usb_net",
+      "section": "network",
+      "group": "USB network",
+      "title": "Network over the target's USB cable",
+      "help": "For a device with no network cable of its own. The target gets a USB network card, \"ESP-KVM Network\"; share the target's connection on it (macOS: Internet Sharing; Linux: a \"Shared to other computers\" connection; Windows: Internet Connection Sharing, and if the card has no driver, pick Microsoft's \"UsbNcm Host Device\" for it in Device Manager) and this device takes an address from it. Ethernet and WiFi stay first while they are up. The link is there only while the target's system is running and sharing: not in its BIOS, while it restarts or after it crashes, so keep another way in for those. Uses the endpoints of the serial port over USB or the gamepad, so it may not fit with all of them, and not with the old BIOS keyboard or a pad-only gamepad. Needs Require login on, since the target reaches the console over it. Takes effect after a restart.",
+      "type": "bool",
+      "default": 0,
+      "requires": "hid",
       "reboot": true
     },
     {
@@ -2344,31 +2448,6 @@
       }
     },
     {
-      "key": "wifi_band",
-      "section": "network",
-      "group": "WiFi",
-      "title": "WiFi band",
-      "help": "Auto joins the strongest access point on either band. Pick one band if the link on the other is slow or drops where the device stands. The log names the channel, the band and the signal after each connection.",
-      "type": "enum",
-      "choices": [
-        "auto",
-        "2g",
-        "5g"
-      ],
-      "labels": [
-        "Auto",
-        "2.4 GHz only",
-        "5 GHz only"
-      ],
-      "default": 0,
-      "requires": "wifi",
-      "reboot": true,
-      "showIf": {
-        "key": "net_mode",
-        "ne": 0
-      }
-    },
-    {
       "key": "ap_open",
       "section": "network",
       "group": "WiFi",
@@ -2425,6 +2504,24 @@
       "default": 1,
       "requires": "wifi",
       "reboot": true
+    },
+    {
+      "key": "net_trial",
+      "section": "network",
+      "group": "Safety net",
+      "title": "Undo a network change that cuts the device off",
+      "help": "After a change to Wi-Fi, the address, Tailscale or WireGuard, the device checks for 10 minutes that it is still on the network (and on the VPN, if the change came over it). If not, it puts the old settings back and restarts. Opening the console in that time also keeps the change.",
+      "type": "bool",
+      "default": 1
+    },
+    {
+      "key": "net_watchdog",
+      "section": "network",
+      "group": "Safety net",
+      "title": "Restart when the network is gone for long",
+      "help": "With no working network for 30 minutes, the device restarts, then waits longer each time: 1, 2 and 4 hours, then every 6 hours. It does not restart while a recording runs or while the Ethernet cable is simply unplugged. If the Wi-Fi chip does not start at all, the first restarts come after 2 and 5 minutes.",
+      "type": "bool",
+      "default": 1
     },
     {
       "key": "nc_enable",
@@ -2493,7 +2590,7 @@
       "section": "vpn",
       "group": "WireGuard",
       "title": "Tunnel address",
-      "help": "The device's own IP on the WireGuard network, e.g. 10.9.0.2.",
+      "help": "The device's own IP on the WireGuard network, e.g. 10.9.0.2/24. Without a prefix, or with /32, it is a /24.",
       "type": "string",
       "maxLength": 31,
       "default": "",
@@ -2523,6 +2620,18 @@
       "requires": "wireguard"
     },
     {
+      "key": "wg_preshared",
+      "section": "vpn",
+      "group": "WireGuard",
+      "title": "Preshared key",
+      "help": "Optional. A base64 key the peer shares with this device on top of the public keys. Leave empty if the peer has none.",
+      "type": "string",
+      "maxLength": 47,
+      "default": "",
+      "requires": "wireguard",
+      "secret": true
+    },
+    {
       "key": "wg_endpoint",
       "section": "vpn",
       "group": "WireGuard",
@@ -2545,6 +2654,30 @@
       "unit": "s",
       "default": 25,
       "requires": "wireguard"
+    },
+    {
+      "key": "wg_awg",
+      "section": "vpn",
+      "group": "WireGuard",
+      "title": "AmneziaWG options",
+      "help": "For an AmneziaWG server: the lines of its .conf that plain WireGuard does not have (Jc, S1, H1, I1 and the like), one per line. They make the packets look unlike WireGuard. Empty for a plain WireGuard peer. AmneziaWG 1.0 to 3.1. Import a .conf below to fill it in.",
+      "type": "string",
+      "maxLength": 1500,
+      "default": "",
+      "requires": "wireguard",
+      "lines": true
+    },
+    {
+      "key": "wg_awg_key",
+      "section": "vpn",
+      "group": "WireGuard",
+      "title": "Header protection key",
+      "help": "AmneziaWG 3: the HeaderProtectionKey line of the .conf. Empty if it has none.",
+      "type": "string",
+      "maxLength": 64,
+      "default": "",
+      "requires": "wireguard",
+      "secret": true
     },
     {
       "key": "wg_sntp",
@@ -2609,7 +2742,7 @@
       "section": "vpn",
       "group": "Tailscale",
       "title": "Console only over Tailscale",
-      "help": "While the device is on the tailnet, the console answers only to tailnet addresses (100.64.0.0/10). The setup hotspot still works, and while Tailscale is down the console answers everywhere again, so a broken tailnet cannot lock you out.",
+      "help": "While the device is on the tailnet, the console and VNC answer only over it. The setup hotspot still works, and while Tailscale is down they answer everywhere again, so a broken tailnet cannot lock you out.",
       "type": "bool",
       "default": 0,
       "requires": "tailscale"
@@ -2834,7 +2967,7 @@
       "section": "mqtt",
       "group": "What it publishes",
       "title": "Send a picture with a screen alert",
-      "help": "When the screen watch fires, publish a still of the screen as a camera in Home Assistant, so the notification carries what the machine actually shows. The button is always there; this only decides whether an alert takes a picture by itself. Needs the MJPEG codec - there is no still to take while H.264 runs - and a 1080p frame is a few hundred kilobytes over the broker.",
+      "help": "When the screen watch fires, publish a still of the screen as a camera in Home Assistant, so the notification carries what the machine actually shows. The button is always there; this only decides whether an alert takes a picture by itself. Works on either codec, and a 1080p frame is a few hundred kilobytes over the broker.",
       "type": "bool",
       "default": 0,
       "showIf": {
@@ -2905,6 +3038,192 @@
       "showIf": {
         "key": "redfish_enable",
         "eq": 1
+      }
+    },
+    {
+      "key": "usb_name",
+      "section": "usb",
+      "group": "Names",
+      "title": "USB name on the target",
+      "help": "What the target's device list calls this device. \"Plain\": Generic USB Device, USB Disk, USB Speaker. \"Custom\": names and USB IDs of your own. Takes effect after a restart.",
+      "type": "enum",
+      "choices": [
+        "espkvm",
+        "plain",
+        "custom"
+      ],
+      "labels": [
+        "ESP-KVM",
+        "Plain (Generic USB Device)",
+        "Custom"
+      ],
+      "default": 0,
+      "requires": "hid",
+      "reboot": true
+    },
+    {
+      "key": "usb_mfr",
+      "section": "usb",
+      "group": "Names",
+      "title": "USB manufacturer",
+      "help": "Up to 32 plain Latin characters. The virtual drive shows the first 8. Empty: ESP-KVM.",
+      "type": "string",
+      "maxLength": 32,
+      "default": "ESP-KVM",
+      "requires": "hid",
+      "reboot": true,
+      "showIf": {
+        "key": "usb_name",
+        "eq": 2
+      }
+    },
+    {
+      "key": "usb_product",
+      "section": "usb",
+      "group": "Names",
+      "title": "USB product",
+      "help": "Up to 32 plain Latin characters. The virtual drive shows the first 16. Empty: ESP-KVM.",
+      "type": "string",
+      "maxLength": 32,
+      "default": "ESP-KVM",
+      "requires": "hid",
+      "reboot": true,
+      "showIf": {
+        "key": "usb_name",
+        "eq": 2
+      }
+    },
+    {
+      "key": "usb_sn",
+      "section": "usb",
+      "group": "Names",
+      "title": "USB serial number",
+      "help": "Empty: made from the device's MAC address, so it differs between devices.",
+      "type": "string",
+      "maxLength": 32,
+      "default": "",
+      "requires": "hid",
+      "reboot": true,
+      "showIf": {
+        "key": "usb_name",
+        "eq": 2
+      }
+    },
+    {
+      "key": "usb_vid",
+      "section": "usb",
+      "group": "Names",
+      "title": "USB vendor ID",
+      "help": "4 hex digits. 303A is Espressif's. ESP-KVM Tools on the target finds the device by these IDs, so with other IDs it does not see it. Use only an ID that is yours to use.",
+      "type": "string",
+      "maxLength": 6,
+      "default": "303A",
+      "requires": "hid",
+      "reboot": true,
+      "showIf": {
+        "key": "usb_name",
+        "eq": 2
+      }
+    },
+    {
+      "key": "usb_pid",
+      "section": "usb",
+      "group": "Names",
+      "title": "USB product ID",
+      "help": "4 hex digits. Empty: one of 4012, 4013, 4032 or 4033, by the serial port and speaker settings. A set ID stays the same when those change, and Windows may then need the device removed in Device Manager once.",
+      "type": "string",
+      "maxLength": 6,
+      "default": "",
+      "requires": "hid",
+      "reboot": true,
+      "showIf": {
+        "key": "usb_name",
+        "eq": 2
+      }
+    },
+    {
+      "key": "edid_ident",
+      "section": "system",
+      "group": "Seen by the target",
+      "title": "Monitor name on the target",
+      "help": "What the target's display settings call this device. \"Plain\": a monitor named HDMI, with no product code or serial number. \"Custom\": a name and codes of your own. A change makes it a new monitor to the target, which may then pick another resolution. Takes effect after a restart.",
+      "type": "enum",
+      "choices": [
+        "espkvm",
+        "plain",
+        "custom"
+      ],
+      "labels": [
+        "ESP-KVM",
+        "Plain (HDMI)",
+        "Custom"
+      ],
+      "default": 0,
+      "requires": "edid",
+      "reboot": true
+    },
+    {
+      "key": "edid_name",
+      "section": "system",
+      "group": "Seen by the target",
+      "title": "Monitor name",
+      "help": "Up to 13 plain Latin characters. Empty: ESP-KVM.",
+      "type": "string",
+      "maxLength": 13,
+      "default": "ESP-KVM",
+      "requires": "edid",
+      "reboot": true,
+      "showIf": {
+        "key": "edid_ident",
+        "eq": 2
+      }
+    },
+    {
+      "key": "edid_mfr",
+      "section": "system",
+      "group": "Seen by the target",
+      "title": "Monitor maker code",
+      "help": "3 letters, the maker's PnP ID, such as ESP. Empty: ESP.",
+      "type": "string",
+      "maxLength": 3,
+      "default": "ESP",
+      "requires": "edid",
+      "reboot": true,
+      "showIf": {
+        "key": "edid_ident",
+        "eq": 2
+      }
+    },
+    {
+      "key": "edid_product",
+      "section": "system",
+      "group": "Seen by the target",
+      "title": "Monitor product code",
+      "help": "Up to 4 hex digits. Empty: 8888.",
+      "type": "string",
+      "maxLength": 4,
+      "default": "8888",
+      "requires": "edid",
+      "reboot": true,
+      "showIf": {
+        "key": "edid_ident",
+        "eq": 2
+      }
+    },
+    {
+      "key": "edid_serial",
+      "section": "system",
+      "group": "Seen by the target",
+      "title": "Monitor serial number",
+      "help": "A number up to 4294967295. Empty: 2290649088.",
+      "type": "string",
+      "maxLength": 10,
+      "default": "2290649088",
+      "requires": "edid",
+      "reboot": true,
+      "showIf": {
+        "key": "edid_ident",
+        "eq": 2
       }
     },
     {
@@ -3120,7 +3439,7 @@
       "section": "display",
       "group": "Screen",
       "title": "Panel",
-      "help": "Which panel is wired, controller and size together. SSD1306 and SH1106 are I2C OLEDs - pick SH1106 if the image is shifted by two pixels or wraps. GC9A01 is a round colour SPI LCD, e.g. the Waveshare 1.28\" module. ST7789 is the square colour LCD built into the JetKVM Mini. None of this can be detected: one chip drives every size and reports none of it. A wrong size shows the picture squeezed into part of the glass, or every other row missing. Shorter panels show fewer status lines.",
+      "help": "Which panel is wired, controller and size together. SSD1306 and SH1106 are I2C OLEDs - pick SH1106 if the image is shifted by two pixels or wraps. GC9A01 is a round colour SPI LCD, e.g. the Waveshare 1.28\" module. ST7789 is the square colour LCD built into the JetKVM Mini. EK79007 is the 7-inch 1024x600 touch screen on the MIPI-DSI connector. None of this can be detected: one chip drives every size and reports none of it. A wrong size shows the picture squeezed into part of the glass, or every other row missing. Shorter panels show fewer status lines.",
       "type": "enum",
       "choices": [
         "SSD1306 128x64",
@@ -3138,7 +3457,8 @@
         "SSD1315 72x40 (M5Stack Mini OLED)",
         "SH1107 128x64 (M5Stack Unit OLED)",
         "SSD1309 128x64 (M5Stack Unit Glass2, untested)",
-        "ST7789 240x240 (JetKVM Mini)"
+        "ST7789 240x240 (JetKVM Mini)",
+        "EK79007 1024x600 7-inch DSI, touch"
       ],
       "default": 0,
       "showIf": {
@@ -3151,7 +3471,7 @@
       "section": "display",
       "group": "Screen",
       "title": "Brightness",
-      "help": "How bright the backlight of a colour SPI LCD is. Takes effect at once. Needs the backlight pin set, and does nothing on the OLEDs.",
+      "help": "How bright the backlight of a colour LCD is. Takes effect at once. Needs the backlight pin set, and does nothing on the OLEDs.",
       "type": "int",
       "min": 5,
       "max": 100,
@@ -3161,7 +3481,75 @@
         "key": "disp_type",
         "in": [
           2,
-          15
+          15,
+          16
+        ]
+      }
+    },
+    {
+      "key": "disp_night",
+      "section": "display",
+      "group": "Screen",
+      "title": "Night brightness",
+      "help": "The backlight at night, between the two hours below. Needs the time, from the network or the clock chip. 0 keeps the day brightness.",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "default": 0,
+      "showIf": {
+        "key": "disp_type",
+        "in": [
+          2,
+          15,
+          16
+        ]
+      }
+    },
+    {
+      "key": "disp_night_from",
+      "section": "display",
+      "group": "Screen",
+      "title": "Night from",
+      "help": "The hour the night brightness starts, 0 to 23.",
+      "type": "int",
+      "min": 0,
+      "max": 23,
+      "unit": "h",
+      "default": 22,
+      "showIf": {
+        "key": "disp_night",
+        "ne": 0
+      }
+    },
+    {
+      "key": "disp_night_to",
+      "section": "display",
+      "group": "Screen",
+      "title": "Night until",
+      "help": "The hour the day brightness comes back, 0 to 23.",
+      "type": "int",
+      "min": 0,
+      "max": 23,
+      "unit": "h",
+      "default": 7,
+      "showIf": {
+        "key": "disp_night",
+        "ne": 0
+      }
+    },
+    {
+      "key": "disp_lock",
+      "section": "display",
+      "group": "Screen",
+      "title": "Lock the touch screen",
+      "help": "The touch screen does nothing until a finger is held on it for a second, and it locks again 30 seconds after the last touch. A stray touch then cannot press a button.",
+      "type": "bool",
+      "default": 0,
+      "showIf": {
+        "key": "disp_type",
+        "in": [
+          16
         ]
       }
     },
@@ -3182,19 +3570,32 @@
       }
     },
     {
-      "key": "disp_picture",
+      "key": "disp_sleep",
       "section": "display",
       "group": "Screen",
-      "title": "Picture page",
-      "help": "Adds a page with a small copy of the target's screen. It redraws ten times a second, or twice while a browser is watching. Colour panels only.",
-      "type": "bool",
+      "title": "Sleep after",
+      "help": "The screen goes dark after this long, and the display button or a touch on a touch screen wakes it on the page it had. An update or a notice lights it too. 0 keeps it on.",
+      "type": "int",
+      "min": 0,
+      "max": 3600,
+      "unit": "s",
       "default": 0,
       "showIf": {
-        "key": "disp_type",
-        "in": [
-          2,
-          15
-        ]
+        "key": "disp_enable",
+        "eq": 1
+      }
+    },
+    {
+      "key": "disp_wake_conn",
+      "section": "display",
+      "group": "Screen",
+      "title": "Wake when someone connects",
+      "help": "A sleeping screen lights up when a console is opened, so whoever stands at the device sees that someone connected.",
+      "type": "bool",
+      "default": 1,
+      "showIf": {
+        "key": "disp_enable",
+        "eq": 1
       }
     },
     {
@@ -3209,7 +3610,8 @@
         "key": "disp_type",
         "notIn": [
           2,
-          15
+          15,
+          16
         ]
       }
     },
@@ -3220,8 +3622,6 @@
       "title": "Turned",
       "help": "Turn the picture on the square colour panel by a quarter, a half or three quarters, for a panel mounted on its side or the other way up. Takes effect at once, with no restart.",
       "type": "enum",
-      "min": 0,
-      "max": 3,
       "choices": [
         "0",
         "90",
@@ -3241,6 +3641,34 @@
           2,
           15
         ]
+      }
+    },
+    {
+      "key": "disp_pages",
+      "section": "display",
+      "group": "Pages",
+      "title": "Shown",
+      "help": "Which status pages the display shows. The picture page is a small copy of the target's screen on a colour panel; it redraws ten times a second, or twice while a browser is watching. With none ticked the network page stays. The Wi-Fi join code still comes up in hotspot mode.",
+      "type": "int",
+      "min": 0,
+      "max": 15,
+      "choices": [
+        "network",
+        "video",
+        "health",
+        "picture"
+      ],
+      "labels": [
+        "Network",
+        "Video",
+        "Health",
+        "Picture (colour panels)"
+      ],
+      "mask": true,
+      "default": 7,
+      "showIf": {
+        "key": "disp_enable",
+        "eq": 1
       }
     },
     {
@@ -3328,7 +3756,7 @@
       "section": "display",
       "group": "Wiring",
       "title": "LCD RST",
-      "help": "Reset GPIO for the SPI LCD. -1 (None) if RST is tied to 3V3.",
+      "help": "Reset GPIO for the LCD. -1 (None) if RST is tied to 3V3.",
       "type": "int",
       "min": -1,
       "max": 54,
@@ -3339,7 +3767,8 @@
         "key": "disp_type",
         "in": [
           2,
-          15
+          15,
+          16
         ]
       }
     },
@@ -3359,7 +3788,8 @@
         "key": "disp_type",
         "notIn": [
           2,
-          15
+          15,
+          16
         ]
       }
     },
@@ -3379,7 +3809,8 @@
         "key": "disp_type",
         "notIn": [
           2,
-          15
+          15,
+          16
         ]
       }
     },
@@ -3388,131 +3819,20 @@
       "section": "display",
       "group": "Wiring",
       "title": "LCD backlight",
-      "help": "Backlight GPIO for the SPI LCD. -1 (None) if BL is tied to 3V3 (always on).",
+      "help": "Backlight GPIO for the LCD. -1 (None) if BL is tied to 3V3 (always on).",
       "type": "int",
       "min": -1,
       "max": 54,
-      "default": -1,
+      "default": 26,
       "reboot": true,
       "pin": true,
       "showIf": {
         "key": "disp_type",
         "in": [
           2,
-          15
+          15,
+          16
         ]
-      }
-    },
-    {
-      "key": "aud_usb",
-      "section": "audio",
-      "group": "Sound over USB",
-      "title": "Sound over USB",
-      "help": "For a board that cannot take the sound from HDMI. The target gets a USB speaker, \"ESP-KVM Speaker\"; pick it as the sound output there, and what it plays comes to the console and the recordings. The target's own speakers go quiet while it is picked, and a BIOS plays nothing to it. When on, it is used instead of HDMI audio. Takes effect after a restart.",
-      "type": "bool",
-      "default": 0,
-      "requires": "hid",
-      "reboot": true
-    },
-    {
-      "key": "usb_name",
-      "section": "usb",
-      "group": "Names",
-      "title": "USB name on the target",
-      "help": "What the target's device list calls this device. \"Plain\": Generic USB Device, USB Disk, USB Speaker. \"Custom\": names and USB IDs of your own. Takes effect after a restart.",
-      "type": "enum",
-      "choices": [
-        "espkvm",
-        "plain",
-        "custom"
-      ],
-      "labels": [
-        "ESP-KVM",
-        "Plain (Generic USB Device)",
-        "Custom"
-      ],
-      "default": 0,
-      "requires": "hid",
-      "reboot": true
-    },
-    {
-      "key": "usb_mfr",
-      "section": "usb",
-      "group": "Names",
-      "title": "USB manufacturer",
-      "help": "Up to 32 plain Latin characters. The virtual drive shows the first 8. Empty: ESP-KVM.",
-      "type": "string",
-      "maxLength": 32,
-      "default": "ESP-KVM",
-      "requires": "hid",
-      "reboot": true,
-      "showIf": {
-        "key": "usb_name",
-        "eq": 2
-      }
-    },
-    {
-      "key": "usb_product",
-      "section": "usb",
-      "group": "Names",
-      "title": "USB product",
-      "help": "Up to 32 plain Latin characters. The virtual drive shows the first 16. Empty: ESP-KVM.",
-      "type": "string",
-      "maxLength": 32,
-      "default": "ESP-KVM",
-      "requires": "hid",
-      "reboot": true,
-      "showIf": {
-        "key": "usb_name",
-        "eq": 2
-      }
-    },
-    {
-      "key": "usb_sn",
-      "section": "usb",
-      "group": "Names",
-      "title": "USB serial number",
-      "help": "Empty: made from the device's MAC address, so it differs between devices.",
-      "type": "string",
-      "maxLength": 32,
-      "default": "",
-      "requires": "hid",
-      "reboot": true,
-      "showIf": {
-        "key": "usb_name",
-        "eq": 2
-      }
-    },
-    {
-      "key": "usb_vid",
-      "section": "usb",
-      "group": "Names",
-      "title": "USB vendor ID",
-      "help": "4 hex digits. 303A is Espressif's. ESP-KVM Tools on the target finds the device by these IDs, so with other IDs it does not see it. Use only an ID that is yours to use.",
-      "type": "string",
-      "maxLength": 6,
-      "default": "303A",
-      "requires": "hid",
-      "reboot": true,
-      "showIf": {
-        "key": "usb_name",
-        "eq": 2
-      }
-    },
-    {
-      "key": "usb_pid",
-      "section": "usb",
-      "group": "Names",
-      "title": "USB product ID",
-      "help": "4 hex digits. Empty: one of 4012, 4013, 4032 or 4033, by the serial port and speaker settings. A set ID stays the same when those change, and Windows may then need the device removed in Device Manager once.",
-      "type": "string",
-      "maxLength": 6,
-      "default": "",
-      "requires": "hid",
-      "reboot": true,
-      "showIf": {
-        "key": "usb_name",
-        "eq": 2
       }
     }
   ],

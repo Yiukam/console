@@ -256,9 +256,9 @@ export const TOUR_FEATURES: TourFeature[] = [
   {
     icon: "vpn",
     title: tm("Remote access"),
-    line: tm("Tailscale or WireGuard, to reach the device from outside without opening ports. Tailscale needs only a sign-in."),
+    line: tm("Tailscale or WireGuard, to reach the device from outside without opening ports. Tailscale needs only a sign-in. WireGuard takes a server's .conf, AmneziaWG too."),
     caps: ["tailscale", "wireguard"],
-    since: "0.77.0",
+    since: "0.99.0",
     actions: [{ label: tm("VPN"), section: "vpn" }],
     docs: DOCS + "SETUP.md#reaching-it-from-outside-tailscale-or-wireguard",
     state: (c) => {
@@ -341,10 +341,10 @@ export const TOUR_FEATURES: TourFeature[] = [
   {
     icon: "screen",
     title: tm("Status display"),
-    line: tm("A small screen on the device that shows its state. You pick its pages, and it can go dark after a while."),
+    line: tm("A screen on the device that shows its state: a small one, or a 7-inch touch screen with the target's picture, buttons and a keyboard. It can go dark after a while."),
     caps: ["display"],
     actions: [{ label: tm("Display"), section: "display" }],
-    since: "0.83.0",
+    since: "0.99.0",
     docs: DOCS + "BOARDS.md#status-display-optional",
     state: (c) => capOn(c, "display"),
   },

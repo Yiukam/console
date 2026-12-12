@@ -57,7 +57,11 @@ import {
 type Json = Record<string, unknown>;
 
 /* Settings the visitor changes live here, so toggles and dropdowns behave. */
-let settings: Json = { ...(settingsFixture as Json) };
+/* A setting newer than the captured values starts at its default. */
+const schemaDefaults: Json = Object.fromEntries(
+  (schema as { settings: { key: string; default?: unknown }[] }).settings.map((x) => [x.key, x.default]),
+);
+let settings: Json = { ...schemaDefaults, ...(settingsFixture as Json) };
 
 /* Device profiles as the firmware keeps them (kvm_config/kvm_profiles.c):
    `settings` is Default, a profile holds only its own values. */

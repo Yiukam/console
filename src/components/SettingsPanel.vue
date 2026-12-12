@@ -66,6 +66,7 @@ import AgentToken from "./AgentToken.vue";
 import PushBrowsers from "./PushBrowsers.vue";
 import LanguagePicker from "./LanguagePicker.vue";
 import TailscaleStatus from "./TailscaleStatus.vue";
+import WgImport from "./WgImport.vue";
 import ViewerAccount from "./ViewerAccount.vue";
 import ScreenLayout from "./ScreenLayout.vue";
 import ProfileBar from "./ProfileBar.vue";
@@ -92,6 +93,8 @@ const props = defineProps<{
   caps: Record<string, Capability>;
   /** The device's own WireGuard public key (from system info), to add to the hub. */
   wgPublicKey?: string;
+  /** Why the WireGuard tunnel is not running, when its settings are at fault. */
+  wgError?: string;
   /** Tailnet state from system info, for the key's expiry date. */
   ts?: { keyExpiry?: number; keyExpired?: boolean };
   /** Firmware version, written into an exported file so it can be read later. */
@@ -665,6 +668,7 @@ function helpHasMore(help: string): boolean {
 function wide(s: Setting): boolean {
   return (
     s.key === "ui_hidden" ||
+    Boolean(s.lines) ||
     (s.type === "string" && !s.secret && s.key !== "sched_tz" && (s.maxLength ?? 0) > 64)
   );
 }
@@ -775,6 +779,20 @@ async function write(key: string, value: number | string | boolean) {
   }
   if (saved && needsRestart && setting && !restartPending.value.includes(setting.title)) {
     restartPending.value = [...restartPending.value, setting.title];
+  }
+}
+
+/* Several settings in one write: a .conf imported whole. */
+async function writeMany(patch: Record<string, string | number | boolean>) {
+  busy.value = true;
+  try {
+    emit("values", await saveSettings(patch));
+    return true;
+  } catch (err) {
+    toast.error(t(err instanceof Error ? err.message : String(err)));
+    return false;
+  } finally {
+    busy.value = false;
   }
 }
 
@@ -1632,6 +1650,22 @@ async function doRevertCert() {
                   </option>
                 </select>
 
+                <!-- Several lines (AmneziaWG options): a box that keeps them. -->
+                <textarea
+                  v-else-if="s.lines"
+                  :id="`set-${s.key}`"
+                  class="lines-input mono"
+                  rows="6"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  :maxlength="s.maxLength"
+                  :value="shown(s.key, String(values[s.key] ?? ''))"
+                  :disabled="!!sectionBlocked || !!blockedFor(s)"
+                  @input="drafts[s.key] = ($event.target as HTMLTextAreaElement).value"
+                  @change="commit(s.key, ($event.target as HTMLTextAreaElement).value)"
+                ></textarea>
+
                 <!-- Not a login form: without these a browser puts the console's own
                      saved user name into fields like the MQTT user. -->
                 <input
@@ -1891,6 +1925,15 @@ async function doRevertCert() {
             </div>
             <p class="setting-note">{{ tsKeyNote }}</p>
           </div>
+
+          <div v-if="currentSection === 'vpn' && vpnMode === 'wg' && !query.trim() && wgError" class="setting">
+            <p class="setting-note warn">{{ t(wgError) }}</p>
+          </div>
+          <WgImport
+            v-if="currentSection === 'vpn' && vpnMode === 'wg' && !query.trim()"
+            :busy="busy"
+            :save="writeMany"
+          />
 
           <div
             v-if="currentSection === 'vpn' && vpnMode === 'wg' && wgPublicKey"
