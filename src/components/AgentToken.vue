@@ -105,7 +105,7 @@ async function copy(text: string) {
       </p>
       <label class="agent-check">
         <input v-model="input" type="checkbox" :disabled="busy" />
-        {{ t("Keyboard and pointer: type, press keys, click, pick a profile") }}
+        {{ t("Keyboard and pointer: type, press keys, click, pick a profile or a virtual media image") }}
       </label>
       <label class="agent-check">
         <input v-model="power" type="checkbox" :disabled="busy" />

@@ -3603,15 +3603,14 @@
       "section": "display",
       "group": "Screen",
       "title": "Upside down",
-      "help": "Turn the picture on the OLED through 180 degrees, for a panel mounted the other way up because of where its connector or its enclosure put it. Takes effect at once: the panel is re-initialised where it stands, with no restart.",
+      "help": "Turn the picture on the OLED or the 7-inch panel through 180 degrees, for a panel mounted the other way up. The touch turns with it. Takes effect at once, with no restart.",
       "type": "bool",
       "default": 0,
       "showIf": {
         "key": "disp_type",
         "notIn": [
           2,
-          15,
-          16
+          15
         ]
       }
     },
