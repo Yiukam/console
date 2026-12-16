@@ -2445,5 +2445,7 @@
   "The tunnel address is not valid": "Tunelio adresas neteisingas",
   "The preshared key is not valid": "Bendrasis raktas neteisingas",
   "The tunnel did not start": "Tunelis nepasileido",
-  "Out of memory": "Trūksta atminties"
+  "Out of memory": "Trūksta atminties",
+  "This board's Wi-Fi chip is an {chip}, and this firmware is for the board with the other chip. Install the {image} image.": "Šios plokštės Wi-Fi lustas yra {chip}, o ši mikroprograma skirta plokštei su kitu lustu. Įdiekite {image} atvaizdą.",
+  "This board's Wi-Fi chip is an {chip}, and this firmware is for another chip. Install the image for this board.": "Šios plokštės Wi-Fi lustas yra {chip}, o ši mikroprograma skirta kitam lustui. Įdiekite šiai plokštei skirtą atvaizdą."
 }

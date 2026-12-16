@@ -2729,9 +2729,9 @@ function nudgeEngage(e: PointerEvent) {
   if (heldByOther.value) return;
   if (selectingText.value) return;
   const el = e.target as HTMLElement | null;
-  /* Only the picture: not the panels, and not the invitation itself. */
-  if (el?.closest(".panel, .screen-engage, .screen-notice, .touch-controls")) return;
-  if (engageMode.value === "anywhere" && el?.closest(".stage-view")) {
+  /* Only the picture itself: not a window or a button lying over it. */
+  if (!el?.closest(".screen") || el.closest("button, a")) return;
+  if (engageMode.value === "anywhere") {
     onEngage(e);
     return;
   }
@@ -3671,6 +3671,18 @@ const LED_BITS: Array<[number, string]> = [
                   <span class="conn-switch-title">{{ t("Wi-Fi chip") }}</span>
                   <p class="conn-note">
                     esp-hosted {{ system.coproc.fw || t("(an early build that reports no version)") }}
+                  </p>
+                  <p v-if="system.coproc.wrongChip" class="conn-note conn-warn">
+                    {{
+                      system.coproc.wantImage
+                        ? t(
+                            "This board's Wi-Fi chip is an {chip}, and this firmware is for the board with the other chip. Install the {image} image.",
+                            { chip: system.coproc.chip?.toUpperCase().replace(/^ESP32/, "ESP32-") ?? "", image: system.coproc.wantImage },
+                          )
+                        : t("This board's Wi-Fi chip is an {chip}, and this firmware is for another chip. Install the image for this board.", {
+                            chip: system.coproc.chip?.toUpperCase().replace(/^ESP32/, "ESP32-") ?? "",
+                          })
+                    }}
                   </p>
                   <template v-if="system.coproc.update">
                     <p class="conn-note">

@@ -539,6 +539,9 @@
   font-size: var(--text-sm);
   max-width: 34ch;
 }
+.conn-note.conn-warn {
+  color: var(--warn);
+}
 .conn-action {
   width: 100%;
 }

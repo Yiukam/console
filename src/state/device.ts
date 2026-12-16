@@ -300,6 +300,12 @@ export interface SystemInfo {
     state: "idle" | "updating" | "done" | "failed";
     percent: number;
     msg: string;
+    /** The chip that answered, e.g. "esp32c5"; "" when it cannot say. */
+    chip?: string;
+    /** It is not the chip this image is for: the board is the twin with the other one. */
+    wrongChip?: boolean;
+    /** The image for that board, e.g. "p4-poe-db"; "" when there is none. */
+    wantImage?: string;
   } | null;
   /** 0 when the sensor is unavailable. */
   tempC: number;

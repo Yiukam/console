@@ -2445,5 +2445,7 @@
   "The tunnel address is not valid": "Адрас у тунэлі няправільны",
   "The preshared key is not valid": "Агульны ключ няправільны",
   "The tunnel did not start": "Тунэль не запусціўся",
-  "Out of memory": "Не хапае памяці"
+  "Out of memory": "Не хапае памяці",
+  "This board's Wi-Fi chip is an {chip}, and this firmware is for the board with the other chip. Install the {image} image.": "Wi-Fi-чып на гэтай плаце — {chip}, а гэтая прашыўка для платы з іншым чыпам. Усталюйце вобраз {image}.",
+  "This board's Wi-Fi chip is an {chip}, and this firmware is for another chip. Install the image for this board.": "Wi-Fi-чып на гэтай плаце — {chip}, а гэтая прашыўка для іншага чыпа. Усталюйце вобраз для гэтай платы."
 }
