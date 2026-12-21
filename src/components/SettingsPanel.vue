@@ -1666,8 +1666,11 @@ async function doRevertCert() {
                   @change="commit(s.key, ($event.target as HTMLTextAreaElement).value)"
                 ></textarea>
 
-                <!-- Not a login form: without these a browser puts the console's own
-                     saved user name into fields like the MQTT user. -->
+                <!-- Not a login form: without these a browser fills the console's
+                     own saved user name into fields like the MQTT user. Read-only
+                     until focused like the secret field above, since some browsers
+                     ignore autocomplete="off" and a text setting commits on change -
+                     a silent fill once overwrote the Username and locked the owner out. -->
                 <input
                   v-else
                   :id="`set-${s.key}`"
@@ -1677,6 +1680,8 @@ async function doRevertCert() {
                   data-1p-ignore
                   data-lpignore="true"
                   data-form-type="other"
+                  readonly
+                  @focus="($event.target as HTMLInputElement).readOnly = false"
                   :maxlength="s.maxLength"
                   :value="shown(s.key, String(values[s.key] ?? ''))"
                   :disabled="!!sectionBlocked || !!blockedFor(s)"
