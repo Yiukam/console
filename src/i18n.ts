@@ -255,7 +255,18 @@ export async function languageToOffer(): Promise<string | null> {
   const list = await listLanguages().catch(() => []);
   for (const w of wanted) {
     if (w.startsWith("en")) return null;
-    const hit = list.find((l) => w === l.code.toLowerCase() || w.split("-")[0] === l.code.toLowerCase());
+    const find = (code: string) => list.find((l) => code === l.code.toLowerCase());
+    let hit = find(w);
+    if (!hit) {
+      // Match a regional browser locale to an offered script, e.g. zh-HK to zh-Hant.
+      try {
+        const likely = new Intl.Locale(w).maximize();
+        if (likely.script) hit = find((likely.language + "-" + likely.script).toLowerCase());
+      } catch {
+        /* Ignore malformed or unsupported browser locale tags. */
+      }
+    }
+    hit ??= find(w.split("-")[0]);
     if (hit?.offer) {
       store("espkvm.lang.offered", hit.code);
       return hit.offer;

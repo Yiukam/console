@@ -5,7 +5,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 
-import { installLanguage, localeTranslators, parseLanguage, t, tn, useEnglish } from "../src/i18n";
+import { installLanguage, languageToOffer, localeTranslators, parseLanguage, t, tn, useEnglish } from "../src/i18n";
 
 const RU = JSON.stringify({
   "@language": "ru",
@@ -81,4 +81,45 @@ test("translators are a list of names, the bad ones dropped", () => {
   assert.deepEqual(localeTranslators.value, ["Anna"]);
   useEnglish();
   assert.deepEqual(localeTranslators.value, []);
+});
+
+test("script languages are offered to browsers with regional language tags", async (ctx) => {
+  const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const originalStorage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const storage = new Map<string, string>();
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+      removeItem: (key: string) => storage.delete(key),
+    },
+  });
+  const languages = [
+    { code: "zh-Hans", name: "简体中文", offer: "简体中文" },
+    { code: "zh-Hant", name: "繁體中文", offer: "繁體中文" },
+    { code: "be", name: "Беларуская", offer: "Беларуская" },
+  ];
+  ctx.mock.method(globalThis, "fetch", async () => Response.json(languages));
+  try {
+    for (const [browser, expected] of [
+      ["zh-CN", "简体中文"], ["zh-SG", "简体中文"], ["zh-Hans", "简体中文"],
+      ["zh-HK", "繁體中文"], ["zh-TW", "繁體中文"], ["zh-MO", "繁體中文"],
+      ["zh-Hant-HK", "繁體中文"], ["zh-Hans-HK", "简体中文"], ["be-BY", "Беларуская"],
+      ["en-US", null],
+    ]) {
+      storage.clear();
+      useEnglish();
+      Object.defineProperty(globalThis, "navigator", {
+        configurable: true, value: { languages: [browser], language: browser },
+      });
+      assert.equal(await languageToOffer(), expected, String(browser));
+      if (expected) assert.equal(await languageToOffer(), null, "only offered once");
+    }
+  } finally {
+    if (originalNavigator) Object.defineProperty(globalThis, "navigator", originalNavigator);
+    else Reflect.deleteProperty(globalThis, "navigator");
+    if (originalStorage) Object.defineProperty(globalThis, "localStorage", originalStorage);
+    else Reflect.deleteProperty(globalThis, "localStorage");
+  }
 });
